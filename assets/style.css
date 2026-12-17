@@ -1,0 +1,8 @@
+[data-testid="stMetric"] {background:#f5f8fb; border:1px solid #e1e9ef; border-radius:12px; padding:14px 17px; border-top:3px solid #15857e}
+[data-testid="stMetricValue"] {font-size:clamp(18px,1.9vw,32px);font-weight:650;letter-spacing:-.04em}
+.stMainBlockContainer {padding-top:3.5rem;max-width:1550px}
+h1,h2,h3 {letter-spacing:-.035em}
+[data-testid="stSidebar"] {border-right:1px solid #dde6ee}
+.brand {font-size:30px; font-weight:800;letter-spacing:-1.5px;margin-bottom:8px}
+.brand span {color:#087f78}
+.kicker {color:#087f78; font-size:12px; font-weight:700;letter-spacing:1.6px}

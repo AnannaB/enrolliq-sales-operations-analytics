@@ -1,0 +1,27 @@
+# Virtual environments
+.venv/
+venv/
+.uv-cache/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Generated datasets and databases
+data/*.csv
+data/*.db*
+data/*.sqlite3
+
+# Generated reports
+reports/*.xlsx
+
+# Operating system files
+.DS_Store
+Thumbs.db
