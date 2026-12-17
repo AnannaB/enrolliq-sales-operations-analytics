@@ -10,14 +10,14 @@ def forecast(monthly):
         return empty
     dates = pd.to_datetime(monthly.Month, errors="coerce")
     y = pd.to_numeric(monthly.Revenue, errors="coerce").to_numpy(dtype=float)
-    if dates.isna().any() or not np.isfinite(y).all() or (y<0).any() or not y.any():
+    cut = len(y) - 3
+    if dates.isna().any() or not np.isfinite(y).all() or (y<0).any() or not y[:cut].any():
         return empty
     timeline = pd.date_range(dates.iloc[0], periods=len(y)+3, freq="MS")
     if not (timeline[:-3]==dates).all():
         return empty
     time = np.arange(len(timeline))/12
     x = np.column_stack([time,np.sin(2*np.pi*time),np.cos(2*np.pi*time)])
-    cut = len(y)-3
     model = Ridge(alpha=1).fit(x[:cut], y[:cut])
     pred = model.predict(x[cut:-3]).clip(0)
     baseline = np.repeat(y[cut-1],3)

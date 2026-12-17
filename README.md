@@ -18,24 +18,33 @@ Which acquisition channels convert? Where do prospects leave the funnel? Are col
 
 ## Run locally on Windows
 
-Use Python 3.11+ and PowerShell from the repository root. The verified environment used Python 3.13. Internet access is needed for installation. The dashboard runs on your machine without credentials or services.
+Clone the repository, then open PowerShell in the folder containing `app.py`. Use Python 3.11+ (tested on 3.13). Internet access is needed for installation. The dashboard runs locally without credentials or external services.
+
+Install uv once with `python -m pip install uv` if needed. Run these commands in a fresh clone.
 
 ```powershell
-python -m pip install uv
 uv venv --python 3.13
 uv pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m src.database
+uv pip check
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Open [localhost](http://localhost:8501). Stop with Ctrl+C. If the database is missing, first launch creates it automatically. Running the database module again replaces the synthetic tables and CSVs. Keep personal data out of this directory.
+Open [localhost](http://localhost:8501). The first dashboard session generates both CSVs and the SQLite database if the database is absent. On subsequent launches only the last command is needed. Stop with Ctrl+C. To intentionally rebuild the synthetic tables and CSVs, stop the app and run `.\.venv\Scripts\python.exe -m src.database` from the project root. Keep personal data out of this directory.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+uv run pytest -q
 .\.venv\Scripts\python.exe -m src.reporting
 ```
 
-Tests cover generation, validation, KPI arithmetic, empty inputs, temporal isolation, workbook contents, SQLite queries and navigation through all seven views. The second command writes the full snapshot to `reports/EnrollIQ-Synthetic.xlsx`. Use the dashboard download for a filtered report.
+Tests cover generation, validation, KPI reconciliation, empty inputs, temporal isolation, SQLite queries, seven-page navigation, Plotly charts and filtered Excel content. The second command writes the full snapshot to `reports/EnrollIQ-Synthetic.xlsx`. To export a segment, apply filters and use **Reports and Insights → Download Excel workbook**. The CRM audit sheet always covers the full snapshot.
+
+## Reference results
+
+With seed 42, all filters cleared and the tested Python 3.13 environment, 5,015 raw rows yield 4,962 accepted leads. The 53 excluded rows comprise 15 duplicate copies and 38 invalid records.
+
+| Paid enrolments | Conversion | Collections | Gross profit | Margin | Target achievement |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,262 | 25.43% | ₹55,108,225 | ₹19,418,725 | 35.24% | 103.18% |
 
 ## Architecture
 
@@ -84,7 +93,9 @@ The raw table preserves source order. Issues link to one-based raw rows and reco
 
 ## Forecast and limitations
 
-The model needs at least 12 contiguous months and some positive revenue. Ridge regression uses elapsed years and annual sine and cosine features. The last three selected months are held out together. A fixed baseline repeats the final training observation. Mean absolute error (MAE) and root mean squared error (RMSE) are in INR. RMSE penalises large misses more heavily. Predictions are floored at zero. The model refits on all selected months for the next three months after the selection.
+The model needs at least 12 contiguous months and positive revenue in the training period. Ridge regression uses elapsed years and annual sine and cosine features. The last three selected months are held out together. A fixed baseline repeats the final training observation. Mean absolute error (MAE) and root mean squared error (RMSE) are in INR. RMSE penalises large misses more heavily. Predictions are floored at zero. The model refits on all selected months for the next three months after the selection.
+
+On the full snapshot, the last-month baseline beat Ridge for October–December 2025. Baseline MAE was ₹291,600 versus ₹445,584 for Ridge. Treat the displayed Ridge outlook as an exploratory estimate.
 
 Two years provide little evidence about recurring patterns. A single holdout cannot establish reliable future accuracy. Sparse segments can be unstable and the naive method may win. Recent cohorts have less time to convert. This snapshot cannot reconstruct historical pipeline states or separate instalment dates. Generated outputs are ignored by Git.
 

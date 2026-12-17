@@ -4,5 +4,8 @@ primaryColor="#087F78"
 backgroundColor="#FFFFFF"
 secondaryBackgroundColor="#F2F6FA"
 textColor="#142F50"
-[ browser ]
+[browser]
 gatherUsageStats=false
+
+[client]
+showSidebarNavigation=false

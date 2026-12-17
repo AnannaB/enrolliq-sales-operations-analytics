@@ -10,6 +10,7 @@ DB = ROOT / "data/synthetic.db"
 
 
 def build(path=DB):
+    path.parent.mkdir(parents=True, exist_ok=True)
     raw, targets = generate()
     clean, issues = validate(raw)
     for name, frame in [("leads", raw), ("targets", targets)]:

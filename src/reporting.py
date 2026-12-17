@@ -2,6 +2,22 @@ from io import BytesIO
 import pandas as pd
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
+from .analytics import insights
+from .forecast import forecast
+
+
+def report_tables(tables, issues):
+    """Use identical calculations for downloaded and command-line workbooks."""
+    results, scores = forecast(tables["Revenue analysis"])
+    summary = tables["Executive summary"].iloc[0]
+    notes = list(insights(tables)) if summary.Leads or summary.Revenue else []
+    return {
+        **tables,
+        "Data quality report": issues,
+        "Forecast results": results,
+        "Forecast errors": scores,
+        "Recommendations": pd.DataFrame({"Insight": notes}),
+    }
 
 
 def workbook(tables, scope):
@@ -37,15 +53,13 @@ def workbook(tables, scope):
 
 
 if __name__ == "__main__":
-    from .analytics import analyse, insights
+    from .analytics import analyse
     from .database import ROOT, load
-    from .forecast import forecast
     from .generation import REPS, SOURCES, COURSES
 
     data, targets, issues, _ = load()
     tables = analyse(data, targets, sorted(targets.month.unique()), REPS, COURSES, SOURCES)
-    tables["Data quality report"] = issues
-    tables["Forecast results"], tables["Forecast errors"] = forecast(tables["Revenue analysis"])
-    tables["Recommendations"] = pd.DataFrame({"Insight": list(insights(tables))})
+    tables = report_tables(tables, issues)
+    (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT/"reports/EnrollIQ-Synthetic.xlsx").write_bytes(workbook(tables, "2024–2025 | All segments"))
     print(tables["Forecast errors"].to_string(index=False))

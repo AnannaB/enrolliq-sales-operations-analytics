@@ -1,9 +1,8 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from src.analytics import insights
 from src.forecast import forecast
-from src.reporting import workbook
+from src.reporting import report_tables, workbook
 
 TITLES = ["Executive Overview", "Sales Pipeline", "Sales Representative Performance",
           "Revenue and Financial Analytics", "Revenue Forecasting", "CRM Data Quality", "Reports and Insights"]
@@ -106,10 +105,10 @@ def render(page, t, data, raw, issues, scope):
         for label,frame in [("Validation report",issues),("Clean leads",data)]:
             st.download_button(label,frame.to_csv(index=False).encode("utf-8-sig"),f"Synthetic {label}.csv","text/csv")
     else:
-        results,scores = forecast(m)
         if page == 4:
+            results,scores = forecast(m)
             if results.empty:
-                st.info("Select at least 12 consecutive months with some revenue.")
+                st.info("Select at least 12 consecutive months with revenue before the final three months.")
                 return
             chart(results,"Month",["Actual","Holdout","Naive","Forecast"],"Collections • three-month outlook","line")
             show(results.tail(3)[["Month","Forecast"]])
@@ -117,13 +116,12 @@ def render(page, t, data, raw, issues, scope):
             show(scores)
             st.caption("Ridge fits trend and annual seasonality. The baseline repeats the last training month. Lower errors are better. The outlook refits on all selected months. Short history, changing demand and sparse filters limit reliability.")
         else:
-            notes = list(insights(t)) if k.Leads or k.Revenue else []
+            report = report_tables(t, issues)
+            notes = report["Recommendations"]["Insight"].tolist()
             for note in notes:
                 st.markdown(f"- {note}")
             if not notes:
                 st.info("No recommendations triggered for this selection.")
-            t.update({"Data quality report":issues,"Forecast results":results,"Forecast errors":scores,
-                      "Recommendations":pd.DataFrame({"Insight":notes})})
-            st.caption("Workbook includes filtered results and the full synthetic CRM audit. Forecast requires 12 months and some revenue.")
-            st.download_button("Download Excel workbook",workbook(t,scope),"EnrollIQ-Synthetic.xlsx",
+            st.caption("Workbook includes filtered results and the full synthetic CRM audit. Forecast requires 12 months and revenue before the final three months.")
+            st.download_button("Download Excel workbook",workbook(report,scope),"EnrollIQ-Synthetic.xlsx",
                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",type="primary")

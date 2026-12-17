@@ -1,0 +1,367 @@
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.streamlit/config.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pages/views/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/analytics.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/database.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/forecast.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/reporting.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/validation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_app.py', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mindex 1e9ac5f..4bdf376 100644[m
+[1m--- a/.gitignore[m
+[1m+++ b/.gitignore[m
+[36m@@ -24,4 +24,8 @@[m [mreports/*.xlsx[m
+ [m
+ # Operating system files[m
+ .DS_Store[m
+[31m-Thumbs.db[m
+\ No newline at end of file[m
+[32m+[m[32mThumbs.db[m
+[32m+[m[32m.idea/[m
+[32m+[m[32m.vscode/[m
+[32m+[m[32m.coverage[m
+[32m+[m[32mhtmlcov/[m
+[1mdiff --git a/.streamlit/config.toml b/.streamlit/config.toml[m
+[1mindex 0145b28..956eafe 100644[m
+[1m--- a/.streamlit/config.toml[m
+[1m+++ b/.streamlit/config.toml[m
+[36m@@ -4,5 +4,8 @@[m [mprimaryColor="#087F78"[m
+ backgroundColor="#FFFFFF"[m
+ secondaryBackgroundColor="#F2F6FA"[m
+ textColor="#142F50"[m
+[31m-[ browser ][m
+[32m+[m[32m[browser][m
+ gatherUsageStats=false[m
+[32m+[m
+[32m+[m[32m[client][m
+[32m+[m[32mshowSidebarNavigation=false[m
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 78eb531..668cd1b 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -18,24 +18,33 @@[m [mWhich acquisition channels convert? Where do prospects leave the funnel? Are col[m
+ [m
+ ## Run locally on Windows[m
+ [m
+[31m-Use Python 3.11+ and PowerShell from the repository root. The verified environment used Python 3.13. Internet access is needed for installation. The dashboard runs on your machine without credentials or services.[m
+[32m+[m[32mClone the repository, then open PowerShell in the folder containing `app.py`. Use Python 3.11+ (tested on 3.13). Internet access is needed for installation. The dashboard runs locally without credentials or external services.[m
+[32m+[m
+[32m+[m[32mInstall uv once with `python -m pip install uv` if needed. Run these commands in a fresh clone.[m
+ [m
+ ```powershell[m
+[31m-python -m pip install uv[m
+ uv venv --python 3.13[m
+ uv pip install -r requirements.txt[m
+[31m-.\.venv\Scripts\python.exe -m src.database[m
+[32m+[m[32muv pip check[m
+ .\.venv\Scripts\python.exe -m streamlit run app.py[m
+ ```[m
+ [m
+[31m-Open [localhost](http://localhost:8501). Stop with Ctrl+C. If the database is missing, first launch creates it automatically. Running the database module again replaces the synthetic tables and CSVs. Keep personal data out of this directory.[m
+[32m+[m[32mOpen [localhost](http://localhost:8501). The first dashboard session generates both CSVs and the SQLite database if the database is absent. On subsequent launches only the last command is needed. Stop with Ctrl+C. To intentionally rebuild the synthetic tables and CSVs, stop the app and run `.\.venv\Scripts\python.exe -m src.database` from the project root. Keep personal data out of this directory.[m
+ [m
+ ```powershell[m
+ .\.venv\Scripts\python.exe -m pytest -q[m
+ .\.venv\Scripts\python.exe -m src.reporting[m
+ ```[m
+ [m
+[31m-Tests cover generation, validation, KPI arithmetic, empty inputs, temporal isolation, workbook contents, SQLite queries and navigation through all seven views. The second command writes the full snapshot to `reports/EnrollIQ-Synthetic.xlsx`. Use the dashboard download for a filtered report.[m
+[32m+[m[32mTests cover generation, validation, KPI reconciliation, empty inputs, temporal isolation, SQLite queries, seven-page navigation, Plotly charts and filtered Excel content. The second command writes the full snapshot to `reports/EnrollIQ-Synthetic.xlsx`. To export a segment, apply filters and use **Reports and Insights → Download Excel workbook**. The CRM audit sheet always covers the full snapshot.[m
+[32m+[m
+[32m+[m[32m## Reference results[m
+[32m+[m
+[32m+[m[32mWith seed 42, all filters cleared and the tested Python 3.13 environment, 5,015 raw rows yield 4,962 accepted leads. The 53 excluded rows comprise 15 duplicate copies and 38 invalid records.[m
+[32m+[m
+[32m+[m[32m| Paid enrolments | Conversion | Collections | Gross profit | Margin | Target achievement |[m
+[32m+[m[32m| ---: | ---: | ---: | ---: | ---: | ---: |[m
+[32m+[m[32m| 1,262 | 25.43% | ₹55,108,225 | ₹19,418,725 | 35.24% | 103.18% |[m
+ [m
+ ## Architecture[m
+ [m
+[36m@@ -84,7 +93,9 @@[m [mThe raw table preserves source order. Issues link to one-based raw rows and reco[m
+ [m
+ ## Forecast and limitations[m
+ [m
+[31m-The model needs at least 12 contiguous months and some positive revenue. Ridge regression uses elapsed years and annual sine and cosine features. The last three selected months are held out together. A fixed baseline repeats the final training observation. Mean absolute error (MAE) and root mean squared error (RMSE) are in INR. RMSE penalises large misses more heavily. Predictions are floored at zero. The model refits on all selected months for the next three months after the selection.[m
+[32m+[m[32mThe model needs at least 12 contiguous months and positive revenue in the training period. Ridge regression uses elapsed years and annual sine and cosine features. The last three selected months are held out together. A fixed baseline repeats the final training observation. Mean absolute error (MAE) and root mean squared error (RMSE) are in INR. RMSE penalises large misses more heavily. Predictions are floored at zero. The model refits on all selected months for the next three months after the selection.[m
+[32m+[m
+[32m+[m[32mOn the full snapshot, the last-month baseline beat Ridge for October–December 2025. Baseline MAE was ₹291,600 versus ₹445,584 for Ridge. Treat the displayed Ridge outlook as an exploratory estimate.[m
+ [m
+ Two years provide little evidence about recurring patterns. A single holdout cannot establish reliable future accuracy. Sparse segments can be unstable and the naive method may win. Recent cohorts have less time to convert. This snapshot cannot reconstruct historical pipeline states or separate instalment dates. Generated outputs are ignored by Git.[m
+ [m
+[1mdiff --git a/pages/views/__init__.py b/pages/views/__init__.py[m
+[1mindex 068dc80..90b97d3 100644[m
+[1m--- a/pages/views/__init__.py[m
+[1m+++ b/pages/views/__init__.py[m
+[36m@@ -1,9 +1,8 @@[m
+ import pandas as pd[m
+ import plotly.express as px[m
+ import streamlit as st[m
+[31m-from src.analytics import insights[m
+ from src.forecast import forecast[m
+[31m-from src.reporting import workbook[m
+[32m+[m[32mfrom src.reporting import report_tables, workbook[m
+ [m
+ TITLES = ["Executive Overview", "Sales Pipeline", "Sales Representative Performance",[m
+           "Revenue and Financial Analytics", "Revenue Forecasting", "CRM Data Quality", "Reports and Insights"][m
+[36m@@ -106,10 +105,10 @@[m [mdef render(page, t, data, raw, issues, scope):[m
+         for label,frame in [("Validation report",issues),("Clean leads",data)]:[m
+             st.download_button(label,frame.to_csv(index=False).encode("utf-8-sig"),f"Synthetic {label}.csv","text/csv")[m
+     else:[m
+[31m-        results,scores = forecast(m)[m
+         if page == 4:[m
+[32m+[m[32m            results,scores = forecast(m)[m
+             if results.empty:[m
+[31m-                st.info("Select at least 12 consecutive months with some revenue.")[m
+[32m+[m[32m                st.info("Select at least 12 consecutive months with revenue before the final three months.")[m
+                 return[m
+             chart(results,"Month",["Actual","Holdout","Naive","Forecast"],"Collections • three-month outlook","line")[m
+             show(results.tail(3)[["Month","Forecast"]])[m
+[36m@@ -117,13 +116,12 @@[m [mdef render(page, t, data, raw, issues, scope):[m
+             show(scores)[m
+             st.caption("Ridge fits trend and annual seasonality. The baseline repeats the last training month. Lower errors are better. The outlook refits on all selected months. Short history, changing demand and sparse filters limit reliability.")[m
+         else:[m
+[31m-            notes = list(insights(t)) if k.Leads or k.Revenue else [][m
+[32m+[m[32m            report = report_tables(t, issues)[m
+[32m+[m[32m            notes = report["Recommendations"]["Insight"].tolist()[m
+             for note in notes:[m
+                 st.markdown(f"- {note}")[m
+             if not notes:[m
+                 st.info("No recommendations triggered for this selection.")[m
+[31m-            t.update({"Data quality report":issues,"Forecast results":results,"Forecast errors":scores,[m
+[31m-                      "Recommendations":pd.DataFrame({"Insight":notes})})[m
+[31m-            st.caption("Workbook includes filtered results and the full synthetic CRM audit. Forecast requires 12 months and some revenue.")[m
+[31m-            st.download_button("Download Excel workbook",workbook(t,scope),"EnrollIQ-Synthetic.xlsx",[m
+[32m+[m[32m            st.caption("Workbook includes filtered results and the full synthetic CRM audit. Forecast requires 12 months and revenue before the final three months.")[m
+[32m+[m[32m            st.download_button("Download Excel workbook",workbook(report,scope),"EnrollIQ-Synthetic.xlsx",[m
+                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",type="primary")[m
+[1mdiff --git a/src/analytics.py b/src/analytics.py[m
+[1mindex fad0a34..3b98402 100644[m
+[1m--- a/src/analytics.py[m
+[1m+++ b/src/analytics.py[m
+[36m@@ -31,8 +31,10 @@[m [mdef funnel(leads):[m
+ [m
+ def analyse(data, targets, months, reps, courses, sources):[m
+     base = data[data.rep.isin(reps) & data.course.isin(courses) & data.source.isin(sources)][m
+[31m-    leads = base[base.enquiry.dt.strftime("%Y-%m").isin(months)][m
+[31m-    sales = base[base.conversion.dt.strftime("%Y-%m").isin(months)][m
+[32m+[m[32m    enquiry_month = base.enquiry.dt.strftime("%Y-%m")[m
+[32m+[m[32m    conversion_month = base.conversion.dt.strftime("%Y-%m")[m
+[32m+[m[32m    leads = base[enquiry_month.isin(months)][m
+[32m+[m[32m    sales = base[conversion_month.isin(months)][m
+     t = targets[targets.month.isin(months) & targets.rep.isin(reps)][m
+     tables = {"Executive summary": pd.DataFrame([metrics(leads, sales, t.target.sum())]),[m
+               "Pipeline analysis": funnel(leads),[m
+[36m@@ -44,8 +46,8 @@[m [mdef analyse(data, targets, months, reps, courses, sources):[m
+         rows = [][m
+         for v in values:[m
+             if field == "month":[m
+[31m-                a = leads[leads.enquiry.dt.strftime("%Y-%m")==v][m
+[31m-                b = sales[sales.conversion.dt.strftime("%Y-%m")==v][m
+[32m+[m[32m                a = base[enquiry_month == v][m
+[32m+[m[32m                b = base[conversion_month == v][m
+             else:[m
+                 a, b = leads[leads[field]==v], sales[sales[field]==v][m
+             goal = t.loc[t[field]==v,"target"].sum() if field in t else 0[m
+[1mdiff --git a/src/database.py b/src/database.py[m
+[1mindex 71f43ed..ddd94e7 100644[m
+[1m--- a/src/database.py[m
+[1m+++ b/src/database.py[m
+[36m@@ -10,6 +10,7 @@[m [mDB = ROOT / "data/synthetic.db"[m
+ [m
+ [m
+ def build(path=DB):[m
+[32m+[m[32m    path.parent.mkdir(parents=True, exist_ok=True)[m
+     raw, targets = generate()[m
+     clean, issues = validate(raw)[m
+     for name, frame in [("leads", raw), ("targets", targets)]:[m
+[1mdiff --git a/src/forecast.py b/src/forecast.py[m
+[1mindex 4496ffd..070a3d9 100644[m
+[1m--- a/src/forecast.py[m
+[1m+++ b/src/forecast.py[m
+[36m@@ -10,14 +10,14 @@[m [mdef forecast(monthly):[m
+         return empty[m
+     dates = pd.to_datetime(monthly.Month, errors="coerce")[m
+     y = pd.to_numeric(monthly.Revenue, errors="coerce").to_numpy(dtype=float)[m
+[31m-    if dates.isna().any() or not np.isfinite(y).all() or (y<0).any() or not y.any():[m
+[32m+[m[32m    cut = len(y) - 3[m
+[32m+[m[32m    if dates.isna().any() or not np.isfinite(y).all() or (y<0).any() or not y[:cut].any():[m
+         return empty[m
+     timeline = pd.date_range(dates.iloc[0], periods=len(y)+3, freq="MS")[m
+     if not (timeline[:-3]==dates).all():[m
+         return empty[m
+     time = np.arange(len(timeline))/12[m
+     x = np.column_stack([time,np.sin(2*np.pi*time),np.cos(2*np.pi*time)])[m
+[31m-    cut = len(y)-3[m
+     model = Ridge(alpha=1).fit(x[:cut], y[:cut])[m
+     pred = model.predict(x[cut:-3]).clip(0)[m
+     baseline = np.repeat(y[cut-1],3)[m
+[1mdiff --git a/src/reporting.py b/src/reporting.py[m
+[1mindex 68fba05..a5afde6 100644[m
+[1m--- a/src/reporting.py[m
+[1m+++ b/src/reporting.py[m
+[36m@@ -2,6 +2,22 @@[m [mfrom io import BytesIO[m
+ import pandas as pd[m
+ from openpyxl.styles import Font, PatternFill[m
+ from openpyxl.utils import get_column_letter[m
+[32m+[m[32mfrom .analytics import insights[m
+[32m+[m[32mfrom .forecast import forecast[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef report_tables(tables, issues):[m
+[32m+[m[32m    """Use identical calculations for downloaded and command-line workbooks."""[m
+[32m+[m[32m    results, scores = forecast(tables["Revenue analysis"])[m
+[32m+[m[32m    summary = tables["Executive summary"].iloc[0][m
+[32m+[m[32m    notes = list(insights(tables)) if summary.Leads or summary.Revenue else [][m
+[32m+[m[32m    return {[m
+[32m+[m[32m        **tables,[m
+[32m+[m[32m        "Data quality report": issues,[m
+[32m+[m[32m        "Forecast results": results,[m
+[32m+[m[32m        "Forecast errors": scores,[m
+[32m+[m[32m        "Recommendations": pd.DataFrame({"Insight": notes}),[m
+[32m+[m[32m    }[m
+ [m
+ [m
+ def workbook(tables, scope):[m
+[36m@@ -37,15 +53,13 @@[m [mdef workbook(tables, scope):[m
+ [m
+ [m
+ if __name__ == "__main__":[m
+[31m-    from .analytics import analyse, insights[m
+[32m+[m[32m    from .analytics import analyse[m
+     from .database import ROOT, load[m
+[31m-    from .forecast import forecast[m
+     from .generation import REPS, SOURCES, COURSES[m
+ [m
+     data, targets, issues, _ = load()[m
+     tables = analyse(data, targets, sorted(targets.month.unique()), REPS, COURSES, SOURCES)[m
+[31m-    tables["Data quality report"] = issues[m
+[31m-    tables["Forecast results"], tables["Forecast errors"] = forecast(tables["Revenue analysis"])[m
+[31m-    tables["Recommendations"] = pd.DataFrame({"Insight": list(insights(tables))})[m
+[32m+[m[32m    tables = report_tables(tables, issues)[m
+[32m+[m[32m    (ROOT / "reports").mkdir(exist_ok=True)[m
+     (ROOT/"reports/EnrollIQ-Synthetic.xlsx").write_bytes(workbook(tables, "2024–2025 | All segments"))[m
+     print(tables["Forecast errors"].to_string(index=False))[m
+[1mdiff --git a/src/validation.py b/src/validation.py[m
+[1mindex 5142897..ac0367b 100644[m
+[1m--- a/src/validation.py[m
+[1m+++ b/src/validation.py[m
+[36m@@ -37,7 +37,8 @@[m [mdef validate(raw, as_of=END):[m
+         s = pd.to_numeric(d[col], errors="coerce")[m
+         flag(d[col].notna() & (~np.isfinite(s) | (s < 0)), "Invalid number", col)[m
+         d[col] = s[m
+[31m-    flag((d.price <= 0) | (d.discount >= 100), "Invalid terms", "discount")[m
+[32m+[m[32m    flag(d.price.eq(0), "Invalid terms", "price")[m
+[32m+[m[32m    flag(d.discount >= 100, "Invalid terms", "discount")[m
+     enrolled = d.stage.eq("Enrolled")[m
+     lost = d.stage.eq("Lost")[m
+     flag((~lost & d.stage.ne(d.reached)) | (lost & d.reached.eq("Enrolled")) |[m
+[36m@@ -54,7 +55,7 @@[m [mdef validate(raw, as_of=END):[m
+         (d.payment.eq("Partial") & d.paid.gt(0) & d.paid.lt(due))))[m
+     valid_terms = d.price.gt(0) & d.discount.between(0, 100, inclusive="left")[m
+     flag(~ok & valid_terms, "Payment mismatch", "paid")[m
+[31m-    flag(d.id.duplicated(False), "Duplicate ID", "id", "Review group")[m
+[32m+[m[32m    flag(d.id.notna() & d.id.duplicated(False), "Duplicate ID", "id", "Review group")[m
+     flag(~blocked & d.id.where(~blocked).duplicated(), "Duplicate copy", "id")[m
+     d["overdue"] = ~lost & ~enrolled & ((as_of - d.follow_up.fillna(d.contact).fillna(d.enquiry)).dt.days > 7)[m
+     flag(d.overdue & ~blocked, "Overdue", "follow_up", "Retain and contact")[m
+[1mdiff --git a/tests/test_app.py b/tests/test_app.py[m
+[1mindex 99c6ed1..5e40e97 100644[m
+[1m--- a/tests/test_app.py[m
+[1m+++ b/tests/test_app.py[m
+[36m@@ -1,4 +1,6 @@[m
+ from io import BytesIO[m
+[32m+[m[32mfrom unittest.mock import patch[m
+[32m+[m[32mimport streamlit as st[m
+ import pandas as pd[m
+ import pytest[m
+ from openpyxl import load_workbook[m
+[36m@@ -86,12 +88,80 @@[m [mdef test_report(sample):[m
+     assert book["Executive summary"]["D5"].value==d.paid.sum()[m
+ [m
+ [m
+[31m-def test_pages():[m
+[32m+[m[32mdef test_pages(sample):[m
+     app=AppTest.from_file(str(ROOT/"app.py"),default_timeout=90).run()[m
+     assert not app.exception[m
+     assert len(app.metric)==8[m
+[31m-    for page in app.radio[0].options:[m
+[31m-        app.radio[0].set_value(page).run()[m
+[31m-        assert not app.exception, page[m
+[31m-    app.multiselect[0].select(COURSES[0]).run()[m
+[31m-    assert not app.exception[m
+[32m+[m[32m    pages = app.radio[0].options[m
+[32m+[m[32m    assert len(pages) == 7[m
+[32m+[m[32m    for page, expected in zip(pages, [2, 3, 2, 3, 1, 0, 0]):[m
+[32m+[m[32m        with patch.object(st, "plotly_chart", wraps=st.plotly_chart) as charts:[m
+[32m+[m[32m            app.radio[0].set_value(page).run()[m
+[32m+[m[32m            assert not app.exception, page[m
+[32m+[m[32m            assert app.title[0].value == page[m
+[32m+[m[32m            assert charts.call_count == expected[m
+[32m+[m[32m            for call in charts.call_args_list:[m
+[32m+[m[32m                assert call.args[0].data[m
+[32m+[m
+[32m+[m[32m    app.select_slider[0].set_value(("2025-01", "2025-12"))[m
+[32m+[m[32m    for control, value in zip(app.multiselect, [COURSES[0], SOURCES[0], REPS[0]]):[m
+[32m+[m[32m        control.select(value)[m
+[32m+[m[32m    with patch.object(st, "download_button", wraps=st.download_button) as download:[m
+[32m+[m[32m        app.run()[m
+[32m+[m[32m        assert not app.exception[m
+[32m+[m[32m        label, payload, filename, mime = download.call_args.args[m
+[32m+[m[32m        assert filename.endswith(".xlsx") and mime.endswith("spreadsheetml.sheet")[m
+[32m+[m[32m        book = load_workbook(BytesIO(payload))[m
+[32m+[m[32m    data, targets, issues, _ = sample[m
+[32m+[m[32m    segment = data[(data.rep == REPS[0]) & (data.source == SOURCES[0]) & (data.course == COURSES[0])][m
+[32m+[m[32m    summary = book["Executive summary"][m
+[32m+[m[32m    assert summary["A5"].value == (segment.enquiry.dt.year == 2025).sum()[m
+[32m+[m[32m    assert summary["D5"].value == segment.loc[segment.conversion.dt.year == 2025, "paid"].sum()[m
+[32m+[m[32m    assert summary["I5"].value == targets.loc[(targets.rep == REPS[0]) & targets.month.str.startswith("2025"), "target"].sum()[m
+[32m+[m[32m    assert book["Data quality report"].max_row == len(issues) + 4[m
+[32m+[m[32m    assert len(book.sheetnames) == 13[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef test_forecast_requires_training_sales():[m
+[32m+[m[32m    m = pd.DataFrame({"Month": pd.date_range("2024-01-01", periods=12, freq="MS"),[m
+[32m+[m[32m                      "Revenue": [0] * 9 + [100, 200, 300]})[m
+[32m+[m[32m    assert forecast(m)[0].empty[m
+[32m+[m[32m    m.loc[0, "Revenue"] = 50[m
+[32m+[m[32m    result, scores = forecast(m)[m
+[32m+[m[32m    assert result.Month.iloc[-1] == "2025-03"[m
+[32m+[m[32m    assert scores.iloc[1].RMSE == pytest.approx((140000 / 3) ** .5)[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef test_duplicate_retains_first_valid_copy(sample):[m
+[32m+[m[32m    raw = sample[3][m
+[32m+[m[32m    rows = raw[raw.payment == "Paid"].tail(1)[m
+[32m+[m[32m    copies = pd.concat([rows] * 5, ignore_index=True)[m
+[32m+[m[32m    copies.loc[0, "price"] = 0[m
+[32m+[m[32m    copies.loc[3:, "id"] = None[m
+[32m+[m[32m    clean, audit = validate(copies)[m
+[32m+[m[32m    assert clean.raw_row.tolist() == [2][m
+[32m+[m[32m    assert audit.loc[audit.issue == "Invalid terms", "field"].tolist() == ["price"][m
+[32m+[m[32m    assert audit.loc[audit.issue == "Duplicate ID", "raw_row"].tolist() == [1, 2, 3][m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef test_snapshot_totals(sample):[m
+[32m+[m[32m    data, targets, _, raw = sample[m
+[32m+[m[32m    tables = analyse(data, targets, sorted(targets.month.unique()), REPS, COURSES, SOURCES)[m
+[32m+[m[32m    k = tables["Executive summary"].iloc[0][m
+[32m+[m[32m    # Reconcile with original rows and payment statuses independently of the KPI code.[m
+[32m+[m[32m    accepted = raw[raw.raw_row.isin(data.raw_row)][m
+[32m+[m[32m    wins = accepted.payment.isin(["Paid", "Partial"]).sum()[m
+[32m+[m[32m    cash = accepted.paid.sum()[m
+[32m+[m[32m    profit = cash - accepted.loc[accepted.stage == "Enrolled", "cost"].sum()[m
+[32m+[m[32m    assert len(targets) == 120 and not targets.duplicated(["month", "rep"]).any()[m
+[32m+[m[32m    assert k.Leads == len(accepted) and k["Paid enrolments"] == wins[m
+[32m+[m[32m    assert k["Conversion %"] == pytest.approx(100 * wins / len(accepted))[m
+[32m+[m[32m    assert k.Revenue == cash and k["Gross profit"] == profit[m
+[32m+[m[32m    assert k["Margin %"] == pytest.approx(100 * profit / cash)[m
+[32m+[m[32m    assert k["Achievement %"] == pytest.approx(100 * cash / targets.target.sum())[m
+[32m+[m[32m    assert k["Revenue per enrolment"] == pytest.approx(cash / wins)[m
+[32m+[m[32m    assert tables["Pipeline analysis"].Reached.is_monotonic_decreasing[m
+[32m+[m[32m    assert tables["Current stages"].Count.sum() == len(accepted)[m
+[32m+[m[32m    for name in ["Revenue analysis", "Representative performance", "Sales performance", "Sources"]:[m
+[32m+[m[32m        assert tables[name].Revenue.sum() == cash[m
+[32m+[m[32m        assert tables[name]["Gross profit"].sum() == profit[m

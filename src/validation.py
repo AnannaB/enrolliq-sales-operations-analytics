@@ -37,7 +37,8 @@ def validate(raw, as_of=END):
         s = pd.to_numeric(d[col], errors="coerce")
         flag(d[col].notna() & (~np.isfinite(s) | (s < 0)), "Invalid number", col)
         d[col] = s
-    flag((d.price <= 0) | (d.discount >= 100), "Invalid terms", "discount")
+    flag(d.price.eq(0), "Invalid terms", "price")
+    flag(d.discount >= 100, "Invalid terms", "discount")
     enrolled = d.stage.eq("Enrolled")
     lost = d.stage.eq("Lost")
     flag((~lost & d.stage.ne(d.reached)) | (lost & d.reached.eq("Enrolled")) |
@@ -54,7 +55,7 @@ def validate(raw, as_of=END):
         (d.payment.eq("Partial") & d.paid.gt(0) & d.paid.lt(due))))
     valid_terms = d.price.gt(0) & d.discount.between(0, 100, inclusive="left")
     flag(~ok & valid_terms, "Payment mismatch", "paid")
-    flag(d.id.duplicated(False), "Duplicate ID", "id", "Review group")
+    flag(d.id.notna() & d.id.duplicated(False), "Duplicate ID", "id", "Review group")
     flag(~blocked & d.id.where(~blocked).duplicated(), "Duplicate copy", "id")
     d["overdue"] = ~lost & ~enrolled & ((as_of - d.follow_up.fillna(d.contact).fillna(d.enquiry)).dt.days > 7)
     flag(d.overdue & ~blocked, "Overdue", "follow_up", "Retain and contact")

@@ -31,8 +31,10 @@ def funnel(leads):
 
 def analyse(data, targets, months, reps, courses, sources):
     base = data[data.rep.isin(reps) & data.course.isin(courses) & data.source.isin(sources)]
-    leads = base[base.enquiry.dt.strftime("%Y-%m").isin(months)]
-    sales = base[base.conversion.dt.strftime("%Y-%m").isin(months)]
+    enquiry_month = base.enquiry.dt.strftime("%Y-%m")
+    conversion_month = base.conversion.dt.strftime("%Y-%m")
+    leads = base[enquiry_month.isin(months)]
+    sales = base[conversion_month.isin(months)]
     t = targets[targets.month.isin(months) & targets.rep.isin(reps)]
     tables = {"Executive summary": pd.DataFrame([metrics(leads, sales, t.target.sum())]),
               "Pipeline analysis": funnel(leads),
@@ -44,8 +46,8 @@ def analyse(data, targets, months, reps, courses, sources):
         rows = []
         for v in values:
             if field == "month":
-                a = leads[leads.enquiry.dt.strftime("%Y-%m")==v]
-                b = sales[sales.conversion.dt.strftime("%Y-%m")==v]
+                a = base[enquiry_month == v]
+                b = base[conversion_month == v]
             else:
                 a, b = leads[leads[field]==v], sales[sales[field]==v]
             goal = t.loc[t[field]==v,"target"].sum() if field in t else 0
